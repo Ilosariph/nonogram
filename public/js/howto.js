@@ -21,7 +21,7 @@ const SOLVE = [
   ...cells([[0, 0], [0, 2], [0, 4], [3, 0], [3, 4], [4, 0], [4, 1], [4, 3], [4, 4]], MARK),
 ];
 
-function miniPuzzle(stage, size = 24) {
+function miniPuzzle(stage, size = 38) {
   const wrap = el('div', '', stage);
   wrap.style.setProperty('--cell-size', `${size}px`);
   const maxCol = Math.max(...COL_CLUES.map(c => c.length));
@@ -74,6 +74,8 @@ function miniPuzzle(stage, size = 24) {
     },
   };
 }
+// Dragging: the finger follows cell to cell, quicker and evenly.
+const drag = ptr => { ptr.el.style.transition = 'left 0.22s linear, top 0.22s linear'; };
 const empty = () => Array.from({ length: N }, () => Array(N).fill(0));
 function gridAfter(moves) {
   const g = empty();
@@ -90,14 +92,12 @@ export const pages = [
       const ptr = pointer(stage);
       const cap = caption(stage);
       const row1 = SOLVE.slice(0, 5);
-      return steps([1.4, 0.2, 0.2, 0.2, 0.2, 0.2, 2.2], k => {
+      drag(ptr);
+      return steps([1.4, 0.3, 0.3, 0.3, 0.3, 0.3, 2.2], k => {
         const moves = k === 0 ? [] : row1.slice(0, k);
         p.set(gridAfter(moves), { hi: { r: 1 } });
         cap.set(k === 0 ? '“5” in a row of 5: fill them all' : k === 6 ? 'Row done – its clue greys out' : '');
-        if (k > 0 && k < 6) ptr.to(p.at(1, k - 1), { press: k === 1 });
-        else if (k === 0) ptr.to(p.at(1, 0));
-        else ptr.hide();
-      });
+      }, { ptr, lead: 0.25, tap: k => (k > 0 && k < 6 ? [p.at(1, k - 1), { press: k === 1 }] : null) });
     },
   },
   {
@@ -108,14 +108,13 @@ export const pages = [
       const ptr = pointer(stage);
       const cap = caption(stage);
       const fills = SOLVE.filter(m => m[2] === FILL);
-      return steps([0.6, ...fills.map(() => 0.22), 2.4], k => {
+      drag(ptr);
+      const starts = new Set([0, 5, 10, 12, 14]); // first cell of each drag
+      return steps([0.6, ...fills.map(() => 0.3), 2.4], k => {
         const moves = fills.slice(0, k);
         p.set(gridAfter(moves));
-        const m = fills[k - 1];
-        if (m) ptr.to(p.at(m[0], m[1]));
-        else ptr.hide();
         cap.set(k > fills.length ? 'Solved!' : '');
-      });
+      }, { ptr, lead: 0.25, tap: k => (fills[k - 1] ? [p.at(fills[k - 1][0], fills[k - 1][1]), { press: starts.has(k - 1) }] : null) });
     },
   },
   {
@@ -127,13 +126,10 @@ export const pages = [
       const key = keycap(stage);
       const fills = SOLVE.filter(m => m[2] === FILL);
       const marks = SOLVE.filter(m => m[2] === MARK);
-      return steps([1, ...marks.map(() => 0.35), 2], k => {
+      return steps([1, ...marks.map(() => 0.55), 2], k => {
         p.set(gridAfter([...fills, ...marks.slice(0, k)]));
-        const m = marks[k - 1];
-        if (m) ptr.to(p.at(m[0], m[1]), { right: true });
-        else ptr.hide();
         key.press(k === 0 ? 'X' : '');
-      });
+      }, { ptr, tap: k => (marks[k - 1] ? [p.at(marks[k - 1][0], marks[k - 1][1]), { right: true }] : null) });
     },
   },
   {
@@ -144,24 +140,21 @@ export const pages = [
       stage.style.gap = '0.3rem';
       const hearts = el('div', '', stage);
       Object.assign(hearts.style, { color: 'var(--accent)', letterSpacing: '0.2em', fontSize: '1rem' });
-      const p = miniPuzzle(stage, 22);
+      const p = miniPuzzle(stage, 30);
       const ptr = pointer(stage);
       const base = SOLVE.slice(0, 10);
       return steps([1, 1.8, 1.4], k => {
         hearts.innerHTML = [0, 1, 2].map(i => `<span style="opacity:${k >= 1 && i === 2 ? 0.2 : 1}">♥</span>`).join('');
         const wrong = k === 1;
         p.set(gridAfter(base), { errors: wrong ? new Set(['0,0']) : new Set() });
-        if (k === 0) ptr.to(p.at(0, 0));
-        else if (k === 1) ptr.to(p.at(0, 0), { press: true });
-        else ptr.hide();
-      });
+      }, { ptr, tap: k => (k === 1 ? p.at(0, 0) : null) });
     },
   },
   {
     title: 'Sizes & seeds',
     text: 'Pick 5×5, 10×10, 15×15 or a custom size up to 50×50. Every puzzle has a <b>seed</b> – type one in to share or replay it; <b>Retry</b> restarts the same puzzle, <b>New</b> deals another. <kbd>?</kbd> opens this guide.',
     scene(stage) {
-      const p = miniPuzzle(stage, 20);
+      const p = miniPuzzle(stage, 32);
       const cap = caption(stage);
       return steps([0.8, 2.4], k => {
         p.set(k ? SOL.map(row => row.map(v => (v ? FILL : 0))) : empty());
