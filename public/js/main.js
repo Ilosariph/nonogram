@@ -1,3 +1,5 @@
+import { pages as howtoPages } from './howto.js';
+import { createTutorial } from './tutorial.js';
 import { arrEq, column, generate, getGroups, MAX_SIZE, randomSeed } from './nonogram.js';
 
 // Dark mode
@@ -484,3 +486,6 @@ function launchConfetti() {
 }
 
 loadPuzzle();
+
+// ── How to play ──
+const tutorial = createTutorial({ pages: howtoPages, button: $('#helpBtn') });
