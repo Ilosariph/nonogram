@@ -1,6 +1,7 @@
 // Tutorial pages: a 5×5 heart solved step by step on a mini puzzle table using the real CSS.
 import { getGroups } from './nonogram.js';
 import { caption, el, keycap, pointer, steps } from './tutorial.js';
+import { t } from './i18n.js';
 
 const SOL = ['.#.#.', '#####', '#####', '.###.', '..#..'].map(r => [...r].map(ch => (ch === '#' ? 1 : 0)));
 const N = 5;
@@ -85,8 +86,8 @@ function gridAfter(moves) {
 
 export const pages = [
   {
-    title: 'Read the clues',
-    text: 'Fill squares to reveal a hidden picture. The numbers next to each row and above each column give the <b>runs of filled squares</b> in that line, in order, with at least one empty square between them. A clue turns grey once its line matches.',
+    title: t('Read the clues'),
+    text: t('Fill squares to reveal a hidden picture. The numbers next to each row and above each column give the <b>runs of filled squares</b> in that line, in order, with at least one empty square between them. A clue turns grey once its line matches.'),
     scene(stage) {
       const p = miniPuzzle(stage);
       const ptr = pointer(stage);
@@ -96,13 +97,13 @@ export const pages = [
       return steps([1.4, 0.3, 0.3, 0.3, 0.3, 0.3, 2.2], k => {
         const moves = k === 0 ? [] : row1.slice(0, k);
         p.set(gridAfter(moves), { hi: { r: 1 } });
-        cap.set(k === 0 ? '“5” in a row of 5: fill them all' : k === 6 ? 'Row done – its clue greys out' : '');
+        cap.set(k === 0 ? t('“5” in a row of 5: fill them all') : k === 6 ? t('Row done – its clue greys out') : '');
       }, { ptr, lead: 0.25, tap: k => (k > 0 && k < 6 ? [p.at(1, k - 1), { press: k === 1 }] : null) });
     },
   },
   {
-    title: 'Solve by logic',
-    text: '<b>Tap</b> a square to fill it, or <b>drag</b> across a row or column to fill several at once. Combine row and column clues to work out every square – no guessing needed.',
+    title: t('Solve by logic'),
+    text: t('<b>Tap</b> a square to fill it, or <b>drag</b> across a row or column to fill several at once. Combine row and column clues to work out every square – no guessing needed.'),
     scene(stage) {
       const p = miniPuzzle(stage);
       const ptr = pointer(stage);
@@ -113,13 +114,13 @@ export const pages = [
       return steps([0.6, ...fills.map(() => 0.3), 2.4], k => {
         const moves = fills.slice(0, k);
         p.set(gridAfter(moves));
-        cap.set(k > fills.length ? 'Solved!' : '');
+        cap.set(k > fills.length ? t('Solved!') : '');
       }, { ptr, lead: 0.25, tap: k => (fills[k - 1] ? [p.at(fills[k - 1][0], fills[k - 1][1]), { press: starts.has(k - 1) }] : null) });
     },
   },
   {
-    title: 'Cross out empties',
-    text: 'Mark squares you know are empty with an <b>×</b>: switch the slider under the puzzle to × (or press <kbd>X</kbd>, back to filling with <kbd>F</kbd>). In Lives mode finished lines get their crosses automatically; otherwise the ⚙ menu does it.',
+    title: t('Cross out empties'),
+    text: t('Mark squares you know are empty with an <b>×</b>: switch the slider under the puzzle to × (or press <kbd>X</kbd>, back to filling with <kbd>F</kbd>). In Lives mode finished lines get their crosses automatically; otherwise the ⚙ menu does it.'),
     scene(stage) {
       const p = miniPuzzle(stage);
       const ptr = pointer(stage);
@@ -133,8 +134,8 @@ export const pages = [
     },
   },
   {
-    title: 'Lives mode',
-    text: 'In <b>Lives mode</b> (default) every move is checked: a wrong square flashes red and costs one of your <b>three hearts</b>. <b>Standard mode</b> (⚙ menu) checks nothing – any picture that fits all clues wins.',
+    title: t('Lives mode'),
+    text: t('In <b>Lives mode</b> (default) every move is checked: a wrong square flashes red and costs one of your <b>three hearts</b>. <b>Standard mode</b> (⚙ menu) checks nothing – any picture that fits all clues wins.'),
     scene(stage) {
       stage.style.flexDirection = 'column';
       stage.style.gap = '0.3rem';
@@ -151,14 +152,14 @@ export const pages = [
     },
   },
   {
-    title: 'Sizes & seeds',
-    text: 'Pick 5×5, 10×10, 15×15 or a custom size up to 50×50. Every puzzle has a <b>seed</b> – type one in to share or replay it; <b>Retry</b> restarts the same puzzle, <b>New</b> deals another. <kbd>?</kbd> opens this guide.',
+    title: t('Sizes & seeds'),
+    text: t('Pick 5×5, 10×10, 15×15 or a custom size up to 50×50. Every puzzle has a <b>seed</b> – type one in to share or replay it; <b>Retry</b> restarts the same puzzle, <b>New</b> deals another. <kbd>?</kbd> opens this guide.'),
     scene(stage) {
       const p = miniPuzzle(stage, 32);
       const cap = caption(stage);
       return steps([0.8, 2.4], k => {
         p.set(k ? SOL.map(row => row.map(v => (v ? FILL : 0))) : empty());
-        cap.set(k ? 'seed: heart · 5×5' : '');
+        cap.set(k ? `${t('seed')}: ${t('heart')} · 5×5` : '');
       });
     },
   },

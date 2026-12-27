@@ -1,5 +1,6 @@
 import { pages as howtoPages } from './howto.js';
 import { createTutorial } from './tutorial.js';
+import { t } from './i18n.js';
 import { arrEq, column, generate, getGroups, MAX_SIZE, randomSeed } from './nonogram.js';
 
 // Dark mode
@@ -99,7 +100,7 @@ function triggerWrongMove(r, c) {
 
 function showGameOverModal() {
   clearInterval(timerInterval);
-  $('#gameOverSeedInfo').textContent = `seed: ${puzzle.seed}`;
+  $('#gameOverSeedInfo').textContent = `${t('seed')}: ${puzzle.seed}`;
   $('#gameOverModal').style.display = 'flex';
 }
 
@@ -146,7 +147,7 @@ function loadPuzzle() {
   solution = puzzle.solution;
   grid = Array.from({ length: puzzle.size }, () => Array(puzzle.size).fill(0));
   $('#seedInput').value = puzzle.seed;
-  $('#seedDisplay').innerHTML = `seed: <code></code> &middot; ${puzzle.size}&times;${puzzle.size}`;
+  $('#seedDisplay').innerHTML = `${t('seed')}: <code></code> &middot; ${puzzle.size}&times;${puzzle.size}`;
   $('#seedDisplay code').textContent = puzzle.seed;
   startTimer();
   renderPuzzle();

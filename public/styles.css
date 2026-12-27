@@ -461,6 +461,8 @@ td.cell.filled.cell-error { animation: cell-flash-red 0.55s ease forwards !impor
 
 /* Help button + tutorial mini puzzle (smaller crosses) */
 #helpBtn { border: none; background: none; padding: 0; cursor: pointer; font-size: 1rem; line-height: 1; color: var(--ink-light); }
+.lang-btn { border: none; background: none; padding: 0; cursor: pointer; line-height: 1; color: var(--ink-light); font-family: 'DM Mono', monospace; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.04em; }
+.lang-btn:hover { color: var(--ink); }
 .tut-stage td.cell.marked::after { font-size: 1.3rem; }
 
 /* ── Tutorial (js/tutorial.js, shared by the siwi.li games) ── */
